@@ -16,7 +16,7 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style>
+<style>.wrap{grid-template-columns:minmax(0,1fr)!important;min-height:100vh;padding-top:16px!important;padding-bottom:16px!important}.screen{height:min(760px,calc(100vh - 130px))!important;min-height:0!important}</style><style>
 .deck{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid #2c5280;color:#fff;font-weight:700;text-decoration:none}
 </style>
 </head>
@@ -39,12 +39,6 @@ h1 b{font-weight:800}
 .fine{font-size:13px;color:#8eaac6;margin-top:14px}
 </style>
 <div class="wrap">
-<div class="side">
-<h1>Card<b>IQ</b></h1>
-<p class="lede">Banks change card benefits quietly. CardIQ tells you what each change costs you, and the one move to make.</p>
-<ol class="steps" id="steps"></ol>
-<p class="fine">Banks, cards, rules and figures are made up. Nothing is uploaded or stored. Arrow keys move between screens.</p>
-</div>
 
 <style>
 .phone{justify-self:center;width:100%;max-width:390px;background:#03101f;border-radius:48px;padding:11px;box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 0 0 2px #26476c}
@@ -436,7 +430,6 @@ $('#pay').innerHTML=`<span class="cap">Whole trip, best card for each booking</s
 function show(i){
 cur=Math.max(0,Math.min(scr.length-1,i));
 scr.forEach((s,k)=>s.classList.toggle('on',k===cur));
-document.querySelectorAll('#steps button').forEach(b=>b.setAttribute('aria-current',+b.dataset.j===cur));
 document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',main[k]===cur));
 const m=main.indexOf(cur);
 $('#back').disabled=cur===0;$('#next').disabled=m===main.length-1||(cur===2&&!mine.size);
@@ -445,7 +438,6 @@ $('#tabs').hidden=cur<3;document.querySelector('.screen').classList.toggle('dark
 $('#pos').textContent=m<0?'Extra':(m+1)+' / '+main.length;
 }
 function step(d){const m=main.indexOf(cur);if(m<0){show(3);return}const j=main[m+d];if(j===undefined)return;if(d>0&&cur===2&&!mine.size)return;show(j)}
-$('#steps').innerHTML=scr.map((s,i)=>`<li${s.hasAttribute('data-extra')?' class="xtra"':''}><button data-j="${i}">${s.hasAttribute('data-extra')?'Extra: ':(main.indexOf(i)+1)+'. '}${s.dataset.name}</button></li>`).join('');
 $('#dots').innerHTML=main.map(()=>'<i></i>').join('');
 const msg={done2:['#ack2','Nice. We\'ll stop reminding you about these points.'],later:['#ack2','We\'ll remind you on 6 December, well before 1 March.'],done:['#ack','Nice. We\'ll check in 30 days that it worked.'],report:['#ack','Sent to an analyst. This number is flagged until they check it, usually within 48 hours.'],reqb:['#reqMsg','Thanks. We\'ll tell you when it\'s added.']};
 document.addEventListener('click',e=>{
@@ -475,9 +467,9 @@ wallet();calc();show(0);
 </script>
 <style>
 @media(max-width:600px){
-.side{display:none}.wrap{display:block;padding:0}
+.wrap{display:block;padding:0!important}
 .rig,.phone{max-width:none}.phone{padding:0;border-radius:0;box-shadow:none}
-.screen{border-radius:0;height:calc(100vh - 68px);height:calc(100dvh - 68px);min-height:0}
+.screen{border-radius:0;height:calc(100vh - 68px)!important;height:calc(100dvh - 68px)!important}
 .top{display:none}.nav{padding:10px 12px}
 }</style>
 </body>
