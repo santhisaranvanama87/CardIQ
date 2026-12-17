@@ -783,7 +783,7 @@ summary::-webkit-details-marker{display:none}details[open]>summary>.material-sym
     <header class="sticky top-0 z-20 bg-light-surface/95 backdrop-blur px-5 pt-4 pb-3 border-b border-light-outline-variant flex items-center justify-between">
       <div>
         <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-light-tertiary font-semibold">Travel</p>
-        <p class="font-headline text-[20px] leading-tight text-light-on-surface">Family trip to Thailand</p>
+        <p class="font-headline text-[20px] leading-tight text-light-on-surface">Family trip to Germany</p>
       </div>
     </header>
 
@@ -997,9 +997,9 @@ const CARDS=[
 ['Northstar Classic','Northstar Bank',5,'Everyday spending','No changes',[['Everything','1%'],['Travel on its portal','2%'],['Hotel partner','None'],['Lounge visits','None']]],
 ['Coral Travel Plus','Coral Bank',500,'Skyline flights','Fee 15 Jan',[['Skyline Air','6%'],['Everything else','2%'],['Insurance','Earns rewards'],['Lounge visits','4 a year','Needs $5,000 a quarter']]],
 ['Coral Classic','Coral Bank',5,'Keeping credit history','No changes',[['Everything','1%'],['Skyline Air','2%'],['Insurance','No rewards'],['Lounge visits','None']]],
-['Kestrel Cashback','Kestrel Bank',9.99,'Online shopping','No impact',[['Online shopping','5%','Up to $100 a month'],['Palm Bay Resorts','10% off','Up to $250'],['Everything else','1%'],['Lounge visits','None']]],
+['Kestrel Cashback','Kestrel Bank',9.99,'Online shopping','No impact',[['Online shopping','5%','Up to $100 a month'],['Palm Bay Resorts','10% off','Up to $250'],['Andaman Air','8% off','Up to $250'],['Everything else','1%'],['Lounge visits','None']]],
 ['Kestrel Prime','Kestrel Bank',35,'Online shopping','No changes',[['Online shopping','6%','Up to $150 a month'],['Everything else','1%'],['Lounge visits','None']]],
-['Saffron Rewards','Saffron Bank',0,'Dining','No changes',[['Dining','3%','Up to $25 a month'],['Everything else','1%'],['Hotel partner','None'],['Lounge visits','None']]],
+['Saffron Rewards','Saffron Bank',0,'Dining','No changes',[['Dining','3%','Up to $25 a month'],['BlueJet','6%'],['Lotus Stay','7%'],['Everything else','1%'],['Hotel partner','None'],['Lounge visits','None']]],
 ['Saffron Elite','Saffron Bank',75,'Dining','No changes',[['Dining','4%','Up to $50 a month'],['Everything else','1.5%'],['Lounge visits','2 a year']]],
 ['Meridian Select','Meridian Bank',25,'Groceries','No changes',[['Groceries','3%'],['Everything else','1%'],['Lounge visits','None']]],
 ['Meridian One','Meridian Bank',0,'Everyday spending','No changes',[['Everything','1%'],['Lounge visits','None']]],
@@ -1057,8 +1057,13 @@ function markPartnerDone(){$('#p-done').hidden=false;$('#p-flag').hidden=true}
 function togglePartnerFlag(){$('#p-flag').hidden=!$('#p-flag').hidden}
 function submitPartnerFlag(b){$('#p-flag').innerHTML='<p class="font-body text-[12px] text-light-on-surface font-medium">Sent to an analyst.</p>'}
 function best(brand,amt){
-  const o=[['Northstar Reserve',Math.min(amt*.05,300),'','bg-card-northstar'],['Coral Travel Plus',amt*(brand==='Skyline Air'?.06:.02),brand==='Skyline Air'?'6% back':'2% back','bg-card-coral']];
+  // demo partner rules for the cards in the wallet; each brand has its own winner
+  const o=[['Coral Travel Plus',amt*(brand==='Skyline Air'?.06:.02),brand==='Skyline Air'?'6% back':'2% back','bg-card-coral']];
+  if(brand!=='Harbour Hotels')o.push(['Northstar Reserve',Math.min(amt*.05,300),'5% on its portal','bg-card-northstar']);
   if(brand==='Palm Bay Resorts')o.push(['Kestrel Cashback',Math.min(amt*.10,250),'10% off','bg-card-kestrel']);
+  if(brand==='Andaman Air')o.push(['Kestrel Cashback',Math.min(amt*.08,250),'8% off','bg-card-kestrel']);
+  if(brand==='BlueJet')o.push(['Saffron Rewards',amt*.06,'6% back','bg-card-saffron']);
+  if(brand==='Lotus Stay')o.push(['Saffron Rewards',amt*.07,'7% back','bg-card-saffron']);
   return o.sort((a,b)=>b[1]-a[1])[0];
 }
 function recalcTravel(){
@@ -1068,21 +1073,22 @@ function recalcTravel(){
   $('#rec-eyebrow').textContent=same?'Best card':'Best card for each';
   $('#rec-badge').textContent=usd(sum-usual)+' more';$('#rec-badge').hidden=sum<=usual;
   $('#rec-title').textContent=same?x[0]:sh(x[0])+' + '+sh(y[0]);
-  $('#rec-reason').innerHTML=(same?[x[0]==='Northstar Reserve'?'Book on the Northstar portal':'For flights and hotels']:['Flights: '+sh(x[0])+', '+usd(x[1]),'Hotels: '+sh(y[0])+', '+usd(y[1])]).concat(t==='Harbour Hotels'?['Harbour leaves Northstar on 1 March']:[]).join('<br>');
+  $('#rec-reason').innerHTML=(same?[x[0]==='Northstar Reserve'?'Book on the Northstar portal':'Flights: '+x[2]+', '+usd(x[1])+'<br>Hotels: '+y[2]+', '+usd(y[1])]:['Flights: '+sh(x[0])+' ('+x[2]+'), '+usd(x[1]),'Hotels: '+sh(y[0])+' ('+y[2]+'), '+usd(y[1])]).concat(t==='Harbour Hotels'?['Harbour leaves Northstar on 1 March, so Northstar is skipped']:[]).join('<br>');
   $('#rec-card-box').className='rounded-lg '+x[3]+' text-light-on-primary p-5 flex flex-col gap-4 border border-accent/40 transition-colors';
   $('#trip-earn').textContent=usd(sum);$('#comp-best').textContent='This way '+usd(sum);$('#comp-direct').textContent='Usual card '+usd(usual);
   const p=sum+usual?sum/(sum+usual)*100:50;$('#bar-b').style.width=p+'%';$('#bar-u').style.width=100-p+'%';
 }
 // merchant, AI category, amount, card used, its rate, better card held, its rate
-const TX=[['Shopnest','Online shopping',1400,7,1,5,5],['Corner Bistro','Dining',85,0,3],['Skyline Air','Flights',320,3,6],['Fresh Basket','Groceries',140,3,2],['PAYU*LIFEINSURE','Insurance',184]];
+// one statement = one card: every line here was paid with Saffron Rewards (index 7)
+const TX=[['Shopnest','Online shopping',900,7,1,5,5],['Corner Bistro','Dining',85,7,3],['Skyline Air','Flights',320,7,1,3,6],['Fresh Basket','Groceries',400,7,1,3,2],['PAYU*LIFEINSURE','Insurance',184]];
 const nm=i=>CARDS[i][0].split(' ')[0],dot=i=>`<span class="inline-block w-3.5 h-2.5 rounded-[2px] align-middle ${bg(i)}"></span>`;
 function drawInsights(){
   const tag=c=>`<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-light-surface-container-low text-light-on-surface-variant">${c}</span>`;
-  $('#exact-box').innerHTML=`<div><div class="flex items-center justify-between"><p class="font-mono text-[11px] uppercase tracking-[0.14em] text-light-on-surface-variant">November statement</p><button type="button" onclick="resetUpload()" class="font-body text-[12px] underline text-light-on-surface-variant">Reset</button></div><h1 class="font-headline text-[30px] leading-tight text-light-on-surface mt-1">You missed <span class="text-light-error">$56</span></h1></div>
+  $('#exact-box').innerHTML=`<div><div class="flex items-center justify-between"><p class="font-mono text-[11px] uppercase tracking-[0.14em] text-light-on-surface-variant">November statement · Saffron Rewards</p><button type="button" onclick="resetUpload()" class="font-body text-[12px] underline text-light-on-surface-variant">Reset</button></div><h1 class="font-headline text-[30px] leading-tight text-light-on-surface mt-1">You missed <span class="text-light-error">$56</span></h1></div>
   <div><div class="flex items-center justify-between pb-2 border-b border-light-primary"><h2 class="font-headline text-[19px] text-light-on-surface">Transactions</h2><span class="font-mono text-[11px] text-light-on-surface-variant inline-flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-light-primary text-light-inverse-primary font-semibold text-[10px]">AI</span>sorted</span></div>`+
   TX.map(([m,c,v,u,r,b,br],k)=>{const gain=b!==undefined?v*(br-r)/100:0,ask=u===undefined;
     return `<div class="tx py-3 border-b border-light-outline-variant ${gain?'-mx-3 px-3 bg-light-secondary-container rounded-md':''}" style="animation-delay:${k*.28}s"><div class="flex items-center justify-between gap-3"><span class="font-body text-[14px] font-semibold text-light-on-surface truncate">${m}</span><span class="font-mono text-[13px] font-semibold text-light-on-surface tabular-nums shrink-0">${usd(v)}</span></div><div class="mt-1.5 flex items-center justify-between gap-2 font-body text-[12px] text-light-on-surface-variant"><span class="flex items-center gap-2 min-w-0">${tag(ask?c+'?':c)}${ask?'<span id="tx-sure">72% sure</span>':`<span class="whitespace-nowrap">${dot(u)} ${nm(u)} ${r}%</span>`}</span>${ask?'<span id="tx-ask" class="flex gap-1.5 shrink-0"><button type="button" onclick="txOk(1)" class="min-h-[32px] px-3 rounded-full bg-light-primary text-light-on-primary text-[12px] font-semibold">Yes</button><button type="button" onclick="txOk(0)" class="min-h-[32px] px-3 rounded-full border border-light-outline-variant text-[12px] font-semibold text-light-on-surface">No</button></span>':gain?'':'<span class="text-light-secondary font-medium shrink-0">✓ Best card</span>'}</div>${gain?`<div class="mt-2 flex items-center justify-between font-body text-[13px] text-light-on-secondary-container"><span class="font-semibold">Use ${dot(b)} ${nm(b)}, ${br}%</span><span class="font-mono text-[15px] font-semibold">+${usd(gain)}</span></div>`:''}</div>`}).join('')+`</div>
-  <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-2 font-body text-[13px] text-light-on-surface-variant"><div class="flex justify-between"><span>Dining cut, exact</span><span class="font-mono font-semibold text-light-on-surface">−$126 a year</span></div><div class="flex justify-between"><span>Kestrel cap used</span><span class="font-mono font-semibold text-light-on-surface">$30 of $100</span></div></div>`;
+  <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-2 font-body text-[13px] text-light-on-surface-variant"><div class="flex justify-between"><span>Missed on this card, over a year</span><span class="font-mono font-semibold text-light-on-surface">about $670</span></div><div class="flex justify-between"><span>Saffron dining cap used</span><span class="font-mono font-semibold text-light-on-surface">$3 of $25</span></div></div>`;
 }
 function txOk(y){$('#tx-ask').innerHTML=`<span class="text-light-secondary font-medium">${y?'✓ Thanks':'Sent to an analyst'}</span>`;$('#tx-sure').textContent=y?'You confirmed':'Not insurance'}
 function showExactInsights(){const b=$('#up-btn');b.textContent='Reading statement…';b.disabled=true;setTimeout(()=>{b.textContent='Choose statement';b.disabled=false;drawInsights();$('#upload-box').hidden=$('#manual').hidden=true;$('#exact-box').hidden=false;view.scrollTop=0},900)}
